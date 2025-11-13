@@ -1,52 +1,59 @@
-# PoC‑1 Skyrover — Integrated UAV–UGV System (ROS 2 Humble)
+ PoC-1 Skyrover — Integrated UAV–UGV System (ROS 2 Humble)
 
 [![Status](https://img.shields.io/badge/status-proof--of--concept-yellow)](https://github.com/azzmou/-PoC1-Skyrover)
-[![ROS2](https://img.shields.io/badge/ROS%202-Humble-blue)](https://index.ros.org/doc/ros2/)
-[![License](https://img.shields.io/badge/license-check%20per%20package-lightgrey)](./)
+[![ROS 2](https://img.shields.io/badge/ROS%202-Humble-blue)](https://index.ros.org/doc/ros2/)
+[![License](https://img.shields.io/badge/license-per-package-lightgrey)](./)
 
-Indice
-- Descrizione
-- Documentazione
-- Panoramica architetturale
-- Struttura del repository
-- Requisiti
-- Installazione e build
-- Esecuzione (Simulazione / Robot reale / Docker)
+Table of Contents
+- Description
+- Full documentation
+- System overview
+- Repository structure
+- Requirements
+- Installation and build
+- Running — Simulation
+- Running — MAVROS / UAV pipeline
 - Drone → Rover bridge (drone_to_rover_goal)
+- Running — Real UGV (Beast)
 - Reinforcement Learning (PPO)
-- Verifica e diagnostica
-- Problemi noti e fix
-- Contribuire
-- Crediti e licenze
-- Contatti
+- Docker
+- Verification / diagnostics
+- Known issues & quick fixes
+- Contributing
+- Credits
+- Licenses
+- Contact
 
-## Descrizione
-PoC‑1 Skyrover è un proof‑of‑concept per l'integrazione cooperative in tempo reale tra un UAV (drone) e un UGV (rover) usando ROS 2 (Humble) e DDS. Il sistema integra simulazione, bridge di comunicazione, planner Nav2 custom, moduli di RL per navigazione e supporto per UGV reale (Beast).
+## Description
+PoC-1 Skyrover is a proof-of-concept for real-time cooperative operation between an Unmanned Aerial Vehicle (UAV) and an Unmanned Ground Vehicle (UGV) using ROS 2 (Humble) and DDS. The workspace integrates simulation and real-robot support, a drone→rover bridge, custom Nav2 planners and costmap plugins, and a reinforcement learning navigation module.
 
-Componenti principali:
-- Rover UGV simulato in Gazebo con Nav2.
-- Drone UAV simulato (SimNet Aero / ArduPilot SITL) con QGroundControl e MAVROS2.
-- Nodo ROS 2 custom per il bridge Drone → Rover (conversione pose → goal Nav2).
-- Plugin Nav2 custom (A*, Straight‑Line, costmap gradient layer).
-- Modulo RL (PPO) per navigazione.
-- Supporto per UGV reale Beast (YOLOv11 ROS2, LiDAR, joystick).
+Core components:
+- UGV rover simulated in Gazebo with Nav2.
+- UAV simulated with SimNet Aero / ArduPilot SITL, QGroundControl and MAVROS2.
+- ROS 2 node bridging drone pose → Nav2 goals.
+- Custom Nav2 planners (A*, straight-line) and costmap gradient layer.
+- Reinforcement Learning module (PPO) for rover navigation.
+- Support for the real UGV "Beast" (YOLOv11 ROS2, LiDAR, joystick).
 
-## Documentazione
-Documentazione completa e report del PoC:
+## Full documentation
+Complete project report:
 - docs/PoC1_Skyrover_Report.pdf
 
-## Panoramica architetturale
-Pipeline di alto livello:
-SimNet Aero (ArduPilot SITL) → MAVLink → QGroundControl (forwarding) → MAVROS2 → ROS 2 topics → drone_to_rover_goal.py (conversione pose UAV → Nav2 goals) → Nav2 → Rover (sim/real).
+## System overview
+High-level pipeline:
+SimNet Aero (ArduPilot SITL) → MAVLink → QGroundControl (forwarding) → MAVROS2 → ROS 2 topics → drone_to_rover_goal.py (convert UAV pose → Nav2 goal) → Nav2 → Rover (sim or real)
 
-Caratteristiche del bridge:
-- Zero-at-first-pose, scaling, offset
-- EMA smoothing, hysteresis, cooldown
-- Gestione yaw e mirroring su /move_base_simple/goal
+Bridge features:
+- Zero-at-first-pose to handle scale/offset
+- Scaling and XY offsets
+- Exponential moving average (EMA) smoothing
+- Hysteresis with min movement threshold and cooldown
+- Yaw handling and optional mirroring to /move_base_simple/goal
 
-## Struttura del repository
+## Repository structure
 Root: Sim_Rover/
-- Dockerfile, docker_build.sh, docker_run.sh, docker_attach.sh, docker_init.sh
+- Dockerfile
+- docker_build.sh, docker_run.sh, docker_init.sh, docker_attach.sh
 - docs/PoC1_Skyrover_Report.pdf
 - src/pkg/
   - costmap_plugin/
@@ -58,71 +65,73 @@ Root: Sim_Rover/
   - rover_gazebo/
   - rover_rl_navigation/
 
-Nota: Ogni package ROS2 contiene CMakeLists.txt, package.xml, sorgenti, config e launch. Cartelle build/, install/, log/, models/, __pycache__/ sono ignorate tramite .gitignore.
+Each ROS 2 package contains its CMakeLists.txt, package.xml, source files, configs and launch files. Generated folders (build/, install/, log/, models/, __pycache__/) are ignored via .gitignore.
 
-## Requisiti
-- OS: Linux (raccomandato) — supporto parziale su macOS/Windows con adattamenti
+## Requirements
+- Linux (recommended). macOS/Windows possible with adaptations.
 - ROS 2 Humble
-- Colcon build
-- CMake, build-essential, compilers (g++, clang++)
+- colcon
+- CMake, build-essential, g++/clang++
 - Python 3.8+
-- pip, virtualenv (per componenti Python)
-- Gazebo / Ignition (configurazione usata nel progetto)
-- Docker (opzionale, per container)
-- FastDDS / RMW implementation compatibile (es. rmw_fastrtps_cpp)
+- pip, virtualenv
+- Gazebo / Ignition dependencies as used in the project
+- Docker (optional)
+- A DDS RMW implementation (e.g. rmw_fastrtps_cpp / Fast DDS)
 
-## Installazione e build
-1. Clona il repository:
+## Installation and build
+1. Clone repo:
 ```
 git clone https://github.com/azzmou/-PoC1-Skyrover.git
 cd -PoC1-Skyrover/Sim_Rover
 ```
 
-2. (Opzionale) Inizializza submodules:
+2. (Optional) Initialize submodules:
 ```
 git submodule update --init --recursive
 ```
 
-3. Build workspace ROS2:
+3. Build workspace:
 ```
 colcon build
 source install/setup.bash
 ```
 
-4. Build selettivo (es. RL package):
+4. Build single package (example):
 ```
 colcon build --packages-select rover_rl_navigation
 source install/setup.bash
 ```
 
-## Esecuzione — Simulazione (Gazebo + Nav2)
-Principali launch:
+## Running — Simulation (Gazebo + Nav2)
+Main launch files:
 ```
 ros2 launch rover_bringup navigation_sim.launch.py
 ros2 launch rover_bringup slam_sim.launch.py
 ```
-Mondi inclusi (esempi):
+Included worlds:
 - maze.sdf
 - warehouse.sdf
 - depot.sdf
 
-## Esecuzione — MAVROS2 / Drone pipeline
-Avvia MAVROS2 per collegamento con SITL:
+Use RViz/ROS tools to inspect TFs, costmaps and topics.
+
+## Running — MAVROS / UAV telemetry pipeline
+Start MAVROS to connect to SITL:
 ```
 ros2 launch mavros mavros.launch.py \
   fcu_url:=udp://@127.0.0.1:14551 \
   gcs_url:=udp://@127.0.0.1:14560
 ```
-Verifica:
+Verify MAVROS topics:
 ```
 ros2 topic list | grep mavros
 ros2 topic echo /mavros/local_position/pose --once
 ```
 
-## Drone → Rover Bridge (drone_to_rover_goal)
-Nodo chiave che converte pose UAV in goal per Nav2 con smoothing e hysteresis.
+## Drone → Rover bridge (drone_to_rover_goal)
+This ROS 2 node converts drone local pose into Nav2 goals for the rover, applying smoothing, offsets and hysteresis.
 
-Esempio di esecuzione:
+Example run command:
 ```
 ros2 run drone_listener drone_to_rover_goal \
   --ros-args \
@@ -139,20 +148,20 @@ ros2 run drone_listener drone_to_rover_goal \
   -p copy_yaw:=true -p yaw_fixed_deg:=0.0
 ```
 
-Parametri principali:
-- drone_pose_topic: topic di input pose drone
-- goal_topic: topic su cui pubblicare goal processati
-- mirror_move_base_simple: copia su /move_base_simple/goal
-- goal_frame: frame target (es. map)
-- zero_at_first_pose: azzera la prima pose (utile per scala)
-- x_offset / y_offset: offset applicati
-- ema_alpha: fattore smoothing esponenziale
-- min_xy_move: soglia minima di movimento per considerare nuovo goal
-- cooldown_sec: tempo minimo tra due pubblicazioni
-- copy_yaw / yaw_fixed_deg: gestione yaw
+Key parameters:
+- drone_pose_topic: input pose topic (drone)
+- goal_topic: processed goal topic to publish
+- mirror_move_base_simple: duplicate to /move_base_simple/goal if true
+- goal_frame: frame of published goals (e.g. map)
+- zero_at_first_pose: zero/normalize at the first received pose
+- x_offset / y_offset: XY offsets applied to goals
+- ema_alpha: EMA alpha for smoothing
+- min_xy_move: minimum XY displacement required to accept a new goal
+- cooldown_sec: minimum time between consecutive goal publications
+- copy_yaw / yaw_fixed_deg: yaw handling options
 
-## Esecuzione — UGV reale (Beast)
-Ambiente consigliato:
+## Running — Real UGV (Beast)
+Recommended environment variables:
 ```
 export ROS_DOMAIN_ID=10
 export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
@@ -160,7 +169,7 @@ export UGV_MODEL=ugv_beast
 export LDLIDAR_MODEL=ld19
 ```
 
-Launch principali:
+Primary launch commands:
 ```
 ros2 launch ugv_bringup bringup_lidar.launch.py
 ros2 launch yolov11_ros2 camera_yolo.launch.py
@@ -174,79 +183,82 @@ colcon build --packages-select rover_rl_navigation
 source install/setup.bash
 ros2 run rover_rl_navigation train_rl.py
 ```
-Modello salvato (esempio):
+Saved model example:
 - src/pkg/rover_rl_navigation/rover_rl_navigation/models/ppo_rover_model.zip
 
-Inference (run modello salvato):
+Run trained model:
 ```
 ros2 run rover_rl_navigation run_trained_model.py
 ```
 
 ## Docker
-Script inclusi per build/run/attach:
+Helper scripts:
 - ./docker_build.sh
 - ./docker_run.sh
 - ./docker_attach.sh
 - ./docker_init.sh
 
-Costruire immagine:
+Build image:
 ```
 ./docker_build.sh
 ```
-Eseguire container:
+Run container:
 ```
 ./docker_run.sh
 ```
-Attach alla sessione:
+Attach:
 ```
 ./docker_attach.sh
 ```
+Check the Dockerfile for exposed ports, volumes and environment variables.
 
-(Controllare il Dockerfile nella root per variabili e porte esposte.)
-
-## Verifica e diagnostica
-Comandi utili per verificare i flussi principali:
+## Verification / diagnostics
+Useful checks:
 ```
 ros2 topic info /goal_pose -v
 ros2 topic echo /global_costmap/costmap --once
 ros2 topic info /cmd_vel -v
 ros2 lifecycle get /bt_navigator
-```
-Verificare connessione MAVROS:
-```
 ros2 topic list | grep mavros
 ros2 topic echo /mavros/local_position/pose --once
 ```
 
-## Problemi noti & Fix rapidi
-| Problema | Causa probabile | Fix suggerito |
-|---|---:|---|
-| Rover non si muove | Goals fuori scala | Impostare zero_at_first_pose=true, min_xy_move=0.4–0.6 |
-| Jitter goals | Rumore MAVROS | ema_alpha=0.3–0.5, cooldown_sec >= 0.8 |
-| Nav2 non pianifica | Frame mismatch (TF) | Controllare goal_frame (es. map) e TF tree |
-| Problemi DDS | Dominio/transport non corretti | ROS_DOMAIN_ID=10, FASTDDS_SHM_TRANSPORT_DISABLE=1 |
+## Known issues & quick fixes
+- Rover does not move
+  - Cause: Goals out of scale
+  - Fix: set zero_at_first_pose=true, min_xy_move in [0.4, 0.6]
+- Goal jitter
+  - Cause: noisy MAVROS pose
+  - Fix: ema_alpha=0.3–0.5, cooldown_sec >= 0.8
+- Nav2 does not plan
+  - Cause: frame mismatch (TF)
+  - Fix: ensure goal_frame=map and TF tree is correct
+- DDS connectivity problems
+  - Cause: domain/transport mismatch
+  - Fix: set ROS_DOMAIN_ID=10 and FASTDDS_SHM_TRANSPORT_DISABLE=1 if needed
 
-## Contribuire
-- Apri issue per bug o feature.
-- Crea branch dal main: feat/<descrizione> o fix/<descrizione>.
-- Includi test automatici quando possibile.
-- Mantieni coerenza nello stile (clang-format per C++, black/isort per Python).
+## Contributing
+- Open an issue to discuss major changes.
+- Use branch names like feat/<desc> or fix/<desc>.
+- Include tests for new behavior where possible.
+- Follow formatting tools (clang-format for C++, black/isort for Python).
+PR checklist:
+1. Fork -> feature branch -> implement
+2. Add/update tests and documentation
+3. Run colcon build and local tests
+4. Open PR with description and reproduction steps
 
-Checklist PR:
-1. Fork -> branch -> implementazione
-2. Aggiungi test / aggiorna documentazione
-3. Esegui colcon build e test locali
-4. Apri PR con descrizione e passi per riprodurre
-
-## Crediti
+## Credits
 - Principal Supervisor: Pietro
 - Tutors: Stefano (Robot), Nicola (Drone)
 - Leads: Azzeddine (Robot & Integration), Koti (Drone)
 - Team: Amir, Ahmad, Serena
 
-## Licenze
-Le licenze dei singoli pacchetti sono incluse nelle rispettive cartelle (LICENSE ove presente). Il progetto è sviluppato come PoC ufficiale della 5G Academy – Politecnico di Bari.
+## Licenses
+Each package may include its own LICENSE file. This PoC has been developed under the 5G Academy — Politecnico di Bari. Check individual package folders for license details.
+The licenses for the individual packages are included in their respective folders (LICENSE files where present). The project was developed as the official PoC of the 5G Academy — University of Naples Federico II.
+## Contact
+Repository: https://github.com/azzmou/-PoC1-Skyrover  
+Author / Lead: azzmou
 
-Per dettagli tecnici approfonditi: consultare docs/PoC1_Skyrover_Report.pdf
-
----
+For technical details and in-depth explanations see docs/PoC1_Skyrover_Report.pdf
