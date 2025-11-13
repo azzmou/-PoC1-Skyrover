@@ -1,0 +1,5 @@
+gymnasium
+numpy
+setuptools
+stable-baselines3
+torch

@@ -1,0 +1,3 @@
+[console_scripts]
+train_rl = rover_rl_navigation.train_rl:main
+

@@ -1,0 +1,28 @@
+# ROS 2 colcon
+build/
+install/
+log/
+*/*/build/
+*/*/install/
+*/*/log/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# RL models and logs
+**/models/
+**/logs/
+**/events.out.tfevents.*
+**/progress.csv
+*.zip
+
+# IDE
+.vscode/
+.idea/
+
+# Swap
+*.swp
+*.swo
