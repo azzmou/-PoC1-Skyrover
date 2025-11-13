@@ -259,6 +259,5 @@ Each package may include its own LICENSE file. This PoC has been developed under
 The licenses for the individual packages are included in their respective folders (LICENSE files where present). The project was developed as the official PoC of the 5G Academy — University of Naples Federico II.
 ## Contact
 Repository: https://github.com/azzmou/-PoC1-Skyrover  
-Author / Lead: azzmou
 
 For technical details and in-depth explanations see docs/PoC1_Skyrover_Report.pdf
