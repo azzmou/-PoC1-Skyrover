@@ -1,6 +1,6 @@
 PoC-1 Skyrover – Integrated UAV–UGV System (ROS 2 Humble)
 
-5G Academy – Politecnico di Bari
+5G Academy – Università degli studi Federico II
 
 Documentazione completa disponibile in:
 docs/PoC1_Skyrover_Report.pdf
