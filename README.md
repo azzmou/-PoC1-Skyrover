@@ -255,7 +255,7 @@ PR checklist:
 - Team: Amir, Ahmad, Serena
 
 ## Licenses
-Each package may include its own LICENSE file. This PoC has been developed under the 5G Academy — Politecnico di Bari. Check individual package folders for license details.
+Each package may include its own LICENSE file. This PoC has been developed under the 5G Academy — University of Naples Federico II. Check individual package folders for license details.
 The licenses for the individual packages are included in their respective folders (LICENSE files where present). The project was developed as the official PoC of the 5G Academy — University of Naples Federico II.
 ## Contact
 Repository: https://github.com/azzmou/-PoC1-Skyrover  
