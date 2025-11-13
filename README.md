@@ -250,9 +250,3 @@ Le licenze dei singoli pacchetti sono incluse nelle rispettive cartelle (LICENSE
 Per dettagli tecnici approfonditi: consultare docs/PoC1_Skyrover_Report.pdf
 
 ---
-
-Se vuoi, posso:
-- adattare il README per pubblicazione (aggiungere badge CI, coverage, run instructions step-by-step),
-- generare example launch files o uno quickstart script,
-- creare una sezione "Troubleshooting" estesa con comandi diagnostici.
-Dimmi quale preferisci e provvedo alla versione successiva.
